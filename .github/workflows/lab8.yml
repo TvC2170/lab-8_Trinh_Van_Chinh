@@ -1,0 +1,176 @@
+name: Lab 8 Docker CD evidence
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'results/**'
+      - 'screenshots/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lab8-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lab8:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install app dependencies, tests and screenshot tools
+        run: |
+          set -euo pipefail
+          mkdir -p results screenshots
+          cd app
+          npm ci
+          npm test 2>&1 | tee ../results/unit-tests.log
+          cd ..
+          sudo apt-get update
+          sudo apt-get install -y xterm xvfb scrot
+          printf 'Run: %s\nCommit: %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$GITHUB_SHA" > results/RUN-INFO.txt
+
+      - name: Build optimized multi-stage Docker image
+        run: |
+          set -euo pipefail
+          docker build --progress=plain -t devops-lab8-app:1.0 . 2>&1 | tee results/docker-build.log
+
+      - name: Build non-optimized image for size comparison
+        run: |
+          set -euo pipefail
+          docker build --progress=plain -f Dockerfile.fat -t devops-lab8-app:fat . 2>&1 | tee results/docker-fat-build.log
+          {
+            echo 'Image sizes (bytes):'
+            docker image inspect -f '{{.RepoTags}} {{.Size}}' devops-lab8-app:1.0 devops-lab8-app:fat
+            echo
+            echo 'Images:'
+            docker image ls devops-lab8-app
+          } 2>&1 | tee results/docker-images-size.log
+
+      - name: Run container and verify app endpoints
+        run: |
+          set -euo pipefail
+          docker run -d --name lab8-single -p 3001:3000 devops-lab8-app:1.0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3001/health >/dev/null; then break; fi
+            sleep 2
+          done
+          {
+            echo '$ docker ps --filter name=lab8-single'
+            docker ps --filter name=lab8-single
+            echo '$ curl http://localhost:3001/health'
+            curl --fail --show-error http://127.0.0.1:3001/health
+            echo
+            echo '$ curl http://localhost:3001/'
+            curl --fail --show-error http://127.0.0.1:3001/
+            echo
+            echo '$ docker logs lab8-single'
+            docker logs lab8-single
+          } 2>&1 | tee results/verify-deploy.log
+          docker rm -f lab8-single
+
+      - name: Run Docker Compose App, Redis and Nginx
+        run: |
+          set -euo pipefail
+          docker compose up -d --build
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1/health >/dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1/api/visits >/dev/null
+          {
+            echo '$ docker compose ps'
+            docker compose ps
+            echo
+            echo '$ curl http://localhost/health (via Nginx)'
+            curl --fail --show-error http://127.0.0.1/health
+            echo
+            echo '$ curl http://localhost/api/visits (Redis-backed counter via Nginx)'
+            curl --fail --show-error http://127.0.0.1/api/visits
+            echo
+            echo '$ docker compose logs --no-color --tail=8 app redis nginx'
+            docker compose logs --no-color --tail=8 app redis nginx
+          } 2>&1 | tee results/compose-ps.log
+
+      - name: Push Docker Hub image when credentials are configured
+        if: ${{ env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != '' }}
+        run: |
+          set -euo pipefail
+          echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+          docker tag devops-lab8-app:1.0 "$DOCKERHUB_USERNAME/devops-lab8-app:1.0"
+          docker tag devops-lab8-app:1.0 "$DOCKERHUB_USERNAME/devops-lab8-app:latest"
+          {
+            echo '$ docker push image:1.0'
+            docker push "$DOCKERHUB_USERNAME/devops-lab8-app:1.0"
+            echo '$ docker push image:latest'
+            docker push "$DOCKERHUB_USERNAME/devops-lab8-app:latest"
+          } 2>&1 | tee results/dockerhub.log
+          docker logout
+
+      - name: Record Docker Hub not configured
+        if: ${{ env.DOCKERHUB_USERNAME == '' || env.DOCKERHUB_TOKEN == '' }}
+        run: |
+          cat > results/dockerhub.log <<'EOF'
+          Docker Hub push: NOT RUN (credentials are not configured).
+          To run this step, add repository Actions secrets:
+            DOCKERHUB_USERNAME = Docker Hub username
+            DOCKERHUB_TOKEN = Docker Hub access token
+          The Docker images built and tested in this workflow are real; no Docker Hub push is claimed.
+          EOF
+
+      - name: Record Jenkins execution prerequisites
+        run: |
+          cat > results/jenkins-status.log <<'EOF'
+          Jenkins CD pipeline source: Jenkinsfile (six stages defined).
+          Jenkins execution: NOT RUN in GitHub Actions; this repository has no Jenkins server or Jenkins Docker Hub credentials configured.
+          To execute: configure Lab 7 Jenkins, Docker socket + Docker CLI, credential ID docker-hub-credentials_1, then create a Pipeline from SCM for this repository.
+          This screenshot records the actual execution status; it is not a fabricated Jenkins Stage View.
+          EOF
+          cp CI_VS_CD.md results/ci-vs-cd-table.txt
+          cat > results/STATUS.txt <<EOF
+          Student: Trịnh Văn Chinh (dtc235180026)
+          Workflow: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          Docker build, image comparison, container smoke test and Compose stack run on this GitHub-hosted runner.
+          Docker Hub push: see results/dockerhub.log (requires repo secrets).
+          Jenkins: see results/jenkins-status.log (requires a configured Jenkins instance).
+          EOF
+
+      - name: Capture required PNG screenshots from actual command output
+        if: always()
+        run: bash scripts/capture-screenshots.sh
+
+      - name: Cleanup Compose stack
+        if: always()
+        run: docker compose down -v --remove-orphans || true
+
+      - name: Upload logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab8-results
+          path: |
+            results/
+            screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish run evidence to repository
+        if: always()
+        run: |
+          printf 'Run: %s\nCommit: %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$GITHUB_SHA" > results/RUN-INFO.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A results screenshots
+          if ! git diff --cached --quiet; then
+            git commit -m "Save Lab 8 run results and screenshots #$GITHUB_RUN_NUMBER"
+            git push
+          fi

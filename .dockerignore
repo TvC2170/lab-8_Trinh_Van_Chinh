@@ -1,0 +1,8 @@
+.git
+.github
+node_modules
+app/node_modules
+results
+screenshots
+README.md
+BAO_CAO.md
