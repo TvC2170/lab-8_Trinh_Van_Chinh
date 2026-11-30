@@ -1,8 +1,8 @@
 Image sizes (bytes):
-[devops-lab8-app:1.0] 139049593
-[devops-lab8-app:fat] 140125009
+[devops-lab8-app:1.0] 139054732
+[devops-lab8-app:fat] 140130145
 
 Images:
-REPOSITORY        TAG       IMAGE ID       CREATED         SIZE
-devops-lab8-app   fat       b37263c7e3f3   1 second ago    140MB
-devops-lab8-app   1.0       2a1c806a2f09   3 seconds ago   139MB
+REPOSITORY        TAG       IMAGE ID       CREATED                  SIZE
+devops-lab8-app   fat       b2a88c090bdb   Less than a second ago   140MB
+devops-lab8-app   1.0       0037305201b6   1 second ago             139MB

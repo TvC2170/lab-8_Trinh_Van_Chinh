@@ -1,17 +1,14 @@
 #0 building with "default" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
-#1 transferring dockerfile: 815B 0.0s done
+#1 transferring dockerfile: 815B done
 #1 DONE 0.0s
 
-#2 [internal] load metadata for docker.io/library/node:20-alpine
-#2 ...
+#2 [auth] library/node:pull token for registry-1.docker.io
+#2 DONE 0.0s
 
-#3 [auth] library/node:pull token for registry-1.docker.io
-#3 DONE 0.0s
-
-#2 [internal] load metadata for docker.io/library/node:20-alpine
-#2 DONE 0.8s
+#3 [internal] load metadata for docker.io/library/node:20-alpine
+#3 DONE 0.3s
 
 #4 [internal] load .dockerignore
 #4 transferring context: 124B done
@@ -23,49 +20,47 @@
 
 #6 [builder 1/4] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
 #6 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 done
-#6 sha256:11cedc39e663e7c5d5cb9cc77a461a0d2adc25537b94e6831a6108f09cb2001b 6.52kB / 6.52kB done
-#6 sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb 0B / 3.86MB 0.1s
-#6 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 0B / 43.23MB 0.1s
-#6 sha256:b2cbbfe903b0821005780971ddc5892edcc4ce74c5a48d82e1d2b382edac3122 1.26MB / 1.26MB 0.1s done
-#6 sha256:fff4e2c1b189bf87d63ad8bd07f7f4eb288d6f2b6a07a8bb44c60e8c075d2096 0B / 445B 0.1s
+#6 extracting sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb
+#6 extracting sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb 0.1s done
 #6 sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 7.67kB / 7.67kB done
 #6 sha256:afdf98210b07b586eb71fa22ba2e432e058e4cd1304d31ed60888755b8c865fb 1.72kB / 1.72kB done
+#6 sha256:11cedc39e663e7c5d5cb9cc77a461a0d2adc25537b94e6831a6108f09cb2001b 6.52kB / 6.52kB done
 #6 sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb 3.86MB / 3.86MB 0.1s done
-#6 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 8.39MB / 43.23MB 0.2s
-#6 sha256:fff4e2c1b189bf87d63ad8bd07f7f4eb288d6f2b6a07a8bb44c60e8c075d2096 445B / 445B 0.2s done
-#6 extracting sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb 0.1s done
-#6 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 43.23MB / 43.23MB 0.4s
+#6 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 16.78MB / 43.23MB 0.2s
+#6 sha256:b2cbbfe903b0821005780971ddc5892edcc4ce74c5a48d82e1d2b382edac3122 1.26MB / 1.26MB 0.1s done
+#6 sha256:fff4e2c1b189bf87d63ad8bd07f7f4eb288d6f2b6a07a8bb44c60e8c075d2096 445B / 445B 0.1s done
+#6 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 27.26MB / 43.23MB 0.3s
+#6 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 36.70MB / 43.23MB 0.4s
 #6 extracting sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287
 #6 sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 43.23MB / 43.23MB 0.5s done
-#6 extracting sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 0.8s done
-#6 extracting sha256:b2cbbfe903b0821005780971ddc5892edcc4ce74c5a48d82e1d2b382edac3122
+#6 extracting sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 0.7s done
 #6 extracting sha256:b2cbbfe903b0821005780971ddc5892edcc4ce74c5a48d82e1d2b382edac3122 0.0s done
 #6 extracting sha256:fff4e2c1b189bf87d63ad8bd07f7f4eb288d6f2b6a07a8bb44c60e8c075d2096 done
-#6 DONE 3.1s
+#6 DONE 1.2s
 
 #7 [builder 2/4] WORKDIR /app
-#7 DONE 0.0s
+#7 DONE 0.1s
 
 #8 [builder 3/4] COPY app/package.json app/package-lock.json ./
 #8 DONE 0.0s
 
 #9 [builder 4/4] RUN npm ci --omit=dev
-#9 1.214 
-#9 1.214 added 78 packages, and audited 79 packages in 1s
-#9 1.214 
-#9 1.214 18 packages are looking for funding
-#9 1.214   run `npm fund` for details
-#9 1.215 
-#9 1.215 found 0 vulnerabilities
-#9 1.216 npm notice
-#9 1.216 npm notice New major version of npm available! 10.8.2 -> 12.2.3
-#9 1.216 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
-#9 1.216 npm notice To update run: npm install -g npm@12.2.3
-#9 1.216 npm notice
-#9 DONE 1.4s
+#9 0.993 
+#9 0.993 added 78 packages, and audited 79 packages in 833ms
+#9 0.993 
+#9 0.993 18 packages are looking for funding
+#9 0.993   run `npm fund` for details
+#9 0.994 
+#9 0.994 found 0 vulnerabilities
+#9 0.995 npm notice
+#9 0.995 npm notice New major version of npm available! 10.8.2 -> 12.2.3
+#9 0.995 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 0.995 npm notice To update run: npm install -g npm@12.2.3
+#9 0.995 npm notice
+#9 DONE 1.0s
 
 #10 [production 3/5] COPY --from=builder --chown=1001:1001 /app/node_modules ./node_modules
-#10 DONE 0.2s
+#10 DONE 0.1s
 
 #11 [production 4/5] COPY --chown=1001:1001 app/server.js ./server.js
 #11 DONE 0.0s
@@ -74,8 +69,7 @@
 #12 DONE 0.1s
 
 #13 exporting to image
-#13 exporting layers
-#13 exporting layers 0.5s done
-#13 writing image sha256:2a1c806a2f09256ade69d9a6958c441ed0232652cdfec34c29dab6fd40ce6ada done
+#13 exporting layers 0.1s done
+#13 writing image sha256:0037305201b681c84a66c5a391ff5a7f357d8035a8aa4fb8312abcb5f1a95947 done
 #13 naming to docker.io/library/devops-lab8-app:1.0 done
-#13 DONE 0.5s
+#13 DONE 0.1s
