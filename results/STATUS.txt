@@ -1,0 +1,5 @@
+Student: Trịnh Văn Chinh (dtc235180026)
+Workflow: https://github.com/TvC2170/lab-8_Trinh_Van_Chinh/actions/runs/46347215072
+Docker build, image comparison, container smoke test and Compose stack run on this GitHub-hosted runner.
+Docker Hub push: see results/dockerhub.log (requires repo secrets).
+Jenkins: see results/jenkins-status.log (requires a configured Jenkins instance).
