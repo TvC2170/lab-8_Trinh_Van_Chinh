@@ -68,10 +68,10 @@ jobs:
             echo '$ docker ps --filter name=lab8-single'
             docker ps --filter name=lab8-single
             echo '$ curl http://localhost:3001/health'
-            curl --fail --show-error http://127.0.0.1:3001/health
+            curl --fail --silent --show-error http://127.0.0.1:3001/health
             echo
             echo '$ curl http://localhost:3001/'
-            curl --fail --show-error http://127.0.0.1:3001/
+            curl --fail --silent --show-error http://127.0.0.1:3001/
             echo
             echo '$ docker logs lab8-single'
             docker logs lab8-single
@@ -87,15 +87,21 @@ jobs:
             sleep 2
           done
           curl --fail --silent http://127.0.0.1/api/visits >/dev/null
+          for attempt in $(seq 1 20); do
+            health=$(docker inspect -f '{{.State.Health.Status}}' lab8-app 2>/dev/null || true)
+            if [ "$health" = healthy ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' lab8-app)" = healthy
           {
             echo '$ docker compose ps'
             docker compose ps
             echo
             echo '$ curl http://localhost/health (via Nginx)'
-            curl --fail --show-error http://127.0.0.1/health
+            curl --fail --silent --show-error http://127.0.0.1/health
             echo
             echo '$ curl http://localhost/api/visits (Redis-backed counter via Nginx)'
-            curl --fail --show-error http://127.0.0.1/api/visits
+            curl --fail --silent --show-error http://127.0.0.1/api/visits
             echo
             echo '$ docker compose logs --no-color --tail=8 app redis nginx'
             docker compose logs --no-color --tail=8 app redis nginx
