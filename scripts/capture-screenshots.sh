@@ -8,6 +8,7 @@ capture_log() {
   if [[ ! -s "$log_file" ]]; then
     printf 'Chưa có log cho bước này. Xem trạng thái trong results/STATUS.txt.\n' > "$log_file"
   fi
+  rm -f -- "$image_file"
   TITLE="$title" LOG_FILE="$log_file" SHOT_FILE="$image_file" \
     xvfb-run -a -s '-screen 0 1920x1080x24' bash -c '
       xterm -geometry 160x48+0+0 -fa "DejaVu Sans Mono" -fs 11 -title "$TITLE" \
