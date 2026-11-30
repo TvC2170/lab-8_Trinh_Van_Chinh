@@ -1,0 +1,28 @@
+$ docker compose ps
+NAME         IMAGE                    COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+lab8-app     devops-lab8-app:latest   "docker-entrypoint.s…"   app       12 seconds ago   Up 6 seconds (healthy)    0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+lab8-nginx   nginx:alpine             "/docker-entrypoint.…"   nginx     12 seconds ago   Up 6 seconds              0.0.0.0:80->80/tcp, [::]:80->80/tcp
+lab8-redis   redis:7-alpine           "docker-entrypoint.s…"   redis     12 seconds ago   Up 12 seconds (healthy)   6379/tcp
+
+$ curl http://localhost/health (via Nginx)
+{"status":"OK","uptime":6.318254336,"redis":"connected"}
+$ curl http://localhost/api/visits (Redis-backed counter via Nginx)
+{"visits":2}
+$ docker compose logs --no-color --tail=8 app redis nginx
+lab8-app    | App running on :3000
+lab8-nginx  | 2026/11/30 03:30:59 [notice] 1#1: start worker process 20
+lab8-redis  | 1:C 30 Nov 2026 03:30:53.952 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+lab8-redis  | 1:C 30 Nov 2026 03:30:53.952 * Configuration loaded
+lab8-redis  | 1:M 30 Nov 2026 03:30:53.953 * monotonic clock: POSIX clock_gettime
+lab8-redis  | 1:M 30 Nov 2026 03:30:53.953 * Running mode=standalone, port=6379.
+lab8-redis  | 1:M 30 Nov 2026 03:30:53.953 * Server initialized
+lab8-redis  | 1:M 30 Nov 2026 03:30:53.954 * Creating AOF base file appendonly.aof.1.base.rdb on server start
+lab8-redis  | 1:M 30 Nov 2026 03:30:53.954 * Creating AOF incr file appendonly.aof.1.incr.aof on server start
+lab8-redis  | 1:M 30 Nov 2026 03:30:53.954 * Ready to accept connections tcp
+lab8-nginx  | 2026/11/30 03:30:59 [notice] 1#1: start worker process 21
+lab8-nginx  | 2026/11/30 03:30:59 [notice] 1#1: start worker process 22
+lab8-nginx  | 2026/11/30 03:30:59 [notice] 1#1: start worker process 23
+lab8-nginx  | 172.18.0.1 - - [30/Nov/2026:03:31:01 +0000] "GET /health HTTP/1.1" 200 56 "-" "curl/8.5.0" "-"
+lab8-nginx  | 172.18.0.1 - - [30/Nov/2026:03:31:01 +0000] "GET /api/visits HTTP/1.1" 200 12 "-" "curl/8.5.0" "-"
+lab8-nginx  | 172.18.0.1 - - [30/Nov/2026:03:31:05 +0000] "GET /health HTTP/1.1" 200 56 "-" "curl/8.5.0" "-"
+lab8-nginx  | 172.18.0.1 - - [30/Nov/2026:03:31:05 +0000] "GET /api/visits HTTP/1.1" 200 12 "-" "curl/8.5.0" "-"

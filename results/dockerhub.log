@@ -1,0 +1,5 @@
+Docker Hub push: NOT RUN (credentials are not configured).
+To run this step, add repository Actions secrets:
+  DOCKERHUB_USERNAME = Docker Hub username
+  DOCKERHUB_TOKEN = Docker Hub access token
+The Docker images built and tested in this workflow are real; no Docker Hub push is claimed.

@@ -1,0 +1,9 @@
+$ docker ps --filter name=lab8-single
+CONTAINER ID   IMAGE                 COMMAND                  CREATED         STATUS                            PORTS                                         NAMES
+24666e675938   devops-lab8-app:1.0   "docker-entrypoint.s…"   2 seconds ago   Up 2 seconds (health: starting)   0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp   lab8-single
+$ curl http://localhost:3001/health
+{"status":"OK","uptime":2.042392455,"redis":"not-configured"}
+$ curl http://localhost:3001/
+{"message":"DevOps Lab 8 — CD Pipeline","version":"2.0.0","env":"production","timestamp":"2026-11-30T03:30:48.734Z","host":"24666e675938"}
+$ docker logs lab8-single
+App running on :3000

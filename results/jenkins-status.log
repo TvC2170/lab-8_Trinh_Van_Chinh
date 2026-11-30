@@ -1,0 +1,4 @@
+Jenkins CD pipeline source: Jenkinsfile (six stages defined).
+Jenkins execution: NOT RUN in GitHub Actions; this repository has no Jenkins server or Jenkins Docker Hub credentials configured.
+To execute: configure Lab 7 Jenkins, Docker socket + Docker CLI, credential ID docker-hub-credentials_1, then create a Pipeline from SCM for this repository.
+This screenshot records the actual execution status; it is not a fabricated Jenkins Stage View.
